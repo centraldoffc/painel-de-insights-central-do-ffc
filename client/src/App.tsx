@@ -295,7 +295,6 @@ export function App() {
       </header>
 
       <main className="relative mx-auto max-w-5xl px-4 pb-20 sm:px-6">
-      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <RefreshStatusLine
           status={data?.status}
           mutation={refresh}
