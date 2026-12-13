@@ -1,0 +1,13 @@
+{
+  "description": "A social media insights dashboard for Central do FFC, a football news page in Feira de Santana, showing Instagram performance, top posts by views and comments, and follower milestones.",
+  "entry": "client/dist/index.html",
+  "name": "Painel de Insights Central do FFC",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "painel-de-insights-central-do-ffc",
+  "targets": [
+    "mobile",
+    "desktop",
+    "widget"
+  ]
+}
