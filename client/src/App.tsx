@@ -242,17 +242,18 @@ export function App() {
   const refreshing = refresh.isPending || Boolean(data?.status.running);
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--bg)]/90 pt-safe backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-2 px-3 py-2.5 sm:flex-nowrap sm:px-6">
+    <div className="relative min-h-screen bg-[var(--bg)] text-[var(--text)]">
+      <div aria-hidden className="page-glow pointer-events-none absolute inset-x-0 top-0 h-[420px]" />
+      <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--bg)]/80 pt-safe backdrop-blur-xl">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap sm:px-6">
           <img
             src={centralDoFfcLogo}
             alt="Central do FFC"
-            className="order-1 h-11 w-auto shrink-0 rounded-lg sm:h-12"
+            className="order-1 h-9 w-auto shrink-0 rounded-lg"
           />
           <nav
             aria-label="Seções do painel"
-            className="order-3 flex w-full rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 sm:order-2 sm:w-auto sm:flex-1"
+            className="order-3 flex w-full gap-1 sm:order-2 sm:w-auto sm:flex-1 sm:justify-center"
           >
             {tabs.map((t) => {
               const Icon = t.icon;
@@ -263,13 +264,18 @@ export function App() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setTab(t.key)}
-                  className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-bold leading-none transition-colors min-[480px]:flex-row min-[480px]:gap-1.5 min-[480px]:text-[13px] sm:text-sm ${
+                  className={`flex flex-1 flex-col items-center justify-center gap-1 rounded-full px-1 py-1.5 text-[10px] font-medium leading-none transition-colors min-[480px]:flex-row min-[480px]:gap-1.5 min-[480px]:text-[13px] sm:flex-none sm:px-3.5 ${
                     active
-                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                      ? "bg-[var(--surface-2)] text-[var(--text)]"
                       : "text-[var(--dim)] hover:text-[var(--text)]"
                   }`}
                 >
-                  <Icon size={16} strokeWidth={2.4} aria-hidden className="shrink-0" />
+                  <Icon
+                    size={15}
+                    strokeWidth={2}
+                    aria-hidden
+                    className={`shrink-0 ${active ? "text-[var(--accent)]" : ""}`}
+                  />
                   <span>{t.label}</span>
                 </button>
               );
@@ -280,14 +286,15 @@ export function App() {
             onClick={() => refresh.mutate()}
             disabled={refreshing}
             aria-label="Atualizar insights agora"
-            className="order-2 ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-bold text-[var(--accent-strong)] disabled:opacity-50 sm:order-3 sm:ml-0"
+            className="order-2 ml-auto flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-2 text-sm font-medium text-[var(--dim)] transition-colors hover:text-[var(--text)] disabled:opacity-50 sm:order-3 sm:ml-0 sm:px-3.5"
           >
-            <RefreshCw size={16} strokeWidth={2.4} aria-hidden className={refreshing ? "animate-spin" : ""} />
+            <RefreshCw size={15} strokeWidth={2} aria-hidden className={refreshing ? "animate-spin" : ""} />
             <span className="hidden sm:inline">{refreshing ? "Atualizando…" : "Atualizar"}</span>
           </button>
         </div>
       </header>
 
+      <main className="relative mx-auto max-w-5xl px-4 pb-20 sm:px-6">
       <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <RefreshStatusLine
           status={data?.status}
@@ -322,7 +329,7 @@ export function App() {
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--surface-2)] text-[var(--accent)]">
               <Instagram size={28} aria-hidden />
             </span>
-            <h1 className="mt-4 text-2xl font-black tracking-tight">Insights do @centraldoffc</h1>
+            <h1 className="mt-4 text-2xl font-medium tracking-tight">Insights do @centraldoffc</h1>
             <p className="mx-auto mt-2 max-w-md text-[var(--dim)]">
               {refreshing
                 ? "Buscando os insights do Instagram… leva alguns segundos. Assim que terminar, os números aparecem aqui."
@@ -332,7 +339,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => refresh.mutate()}
-                className="mt-5 rounded-full bg-[var(--accent)] px-5 py-2.5 font-bold text-[var(--on-accent)]"
+                className="mt-5 rounded-full bg-[var(--accent)] px-5 py-2.5 font-medium text-[var(--on-accent)]"
               >
                 Buscar insights agora
               </button>
@@ -399,12 +406,14 @@ function Panel({
       className={`rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] ${className}`}
     >
       {title && (
-        <div className="border-b border-[var(--border)] px-4 py-3 sm:px-5">
-          <h3 className="font-black tracking-tight">{title}</h3>
-          {description && <p className="mt-0.5 text-sm text-[var(--dim)]">{description}</p>}
+        <div className="px-5 pt-5">
+          <h3 className="text-[15px] font-medium tracking-tight">{title}</h3>
+          {description && (
+            <p className="mt-1 text-[13px] leading-snug text-[var(--dim)]">{description}</p>
+          )}
         </div>
       )}
-      {children}
+      <div className={title ? "mt-4" : ""}>{children}</div>
     </section>
   );
 }
@@ -419,10 +428,12 @@ function SectionHeading({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-2">
+    <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="text-xl font-black tracking-tight">{title}</h2>
-        {description && <p className="mt-0.5 max-w-2xl text-sm text-[var(--dim)]">{description}</p>}
+        <h2 className="text-lg font-medium tracking-tight">{title}</h2>
+        {description && (
+          <p className="mt-1 max-w-xl text-sm leading-snug text-[var(--dim)]">{description}</p>
+        )}
       </div>
       {action}
     </div>
@@ -433,12 +444,10 @@ function DeltaPill({
   value,
   previous,
   invert = false,
-  dark = false,
 }: {
   value: number | null;
   previous: number | null;
   invert?: boolean;
-  dark?: boolean;
 }) {
   const change = changeOf(value, previous);
   if (!change) return null;
@@ -447,22 +456,15 @@ function DeltaPill({
   return (
     <span
       title="Comparado ao período anterior"
-      className="num inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-black leading-none"
-      style={
-        dark
-          ? {
-              backgroundColor: good ? "rgba(163,230,53,0.18)" : "rgba(248,113,113,0.2)",
-              color: good ? "#bef264" : "#fca5a5",
-            }
-          : {
-              backgroundColor: good
-                ? "color-mix(in srgb, var(--accent) 14%, transparent)"
-                : "color-mix(in srgb, var(--red) 12%, transparent)",
-              color: good ? "var(--lime)" : "var(--red)",
-            }
-      }
+      className="num inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-medium leading-none"
+      style={{
+        backgroundColor: good
+          ? "color-mix(in srgb, var(--accent) 14%, transparent)"
+          : "color-mix(in srgb, var(--red) 14%, transparent)",
+        color: good ? "var(--accent-strong)" : "var(--red)",
+      }}
     >
-      <Icon size={12} strokeWidth={3} aria-hidden />
+      <Icon size={12} strokeWidth={2.5} aria-hidden />
       {change.text}
     </span>
   );
@@ -494,95 +496,84 @@ function Scoreboard(props: {
   return (
     <section
       aria-label="Placar principal"
-      className="relative mt-3 overflow-hidden rounded-[20px] text-white shadow-lg shadow-emerald-950/20"
-      style={{ backgroundImage: "linear-gradient(130deg, #04170d 0%, #0b3d24 58%, #14532d 100%)" }}
+      className="relative mt-6 overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)]"
     >
-      {/* linhas do campo */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.13]">
-        <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white" />
-        <div className="absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2 bg-white" />
-      </div>
+      <div aria-hidden className="hero-glow pointer-events-none absolute inset-0" />
 
-      <div className="relative px-5 pb-5 pt-5 sm:px-7 sm:pt-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-2 font-black tracking-tight">
-            <Instagram size={18} aria-hidden className="text-lime-300" />
-            @{props.username}
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-100">
-              Instagram
-            </span>
+      <div className="relative px-5 py-6 sm:px-8 sm:py-8">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--dim)]">
+          <p className="flex items-center gap-2">
+            <Instagram size={15} aria-hidden />@{props.username}
           </p>
-          <p className="text-xs font-medium text-emerald-100/70">
+          <p>
             {fmtDate(props.since)} – {fmtDate(props.until)}
           </p>
         </div>
 
-        <div className="mt-6 grid gap-6 sm:grid-cols-3 sm:gap-0">
-          <div className="sm:pr-7">
-            <p className="text-xs font-bold uppercase tracking-widest text-emerald-100/70">Seguidores</p>
-            <p className="num mt-1 text-5xl font-black leading-none tracking-tight">{fmt(followers)}</p>
-            {next !== null && missing !== null && (
-              <>
+        <div className="mt-8">
+          <p className="text-sm text-[var(--dim)]">Seguidores</p>
+          <p className="num mt-1 text-6xl font-medium leading-none tracking-tight sm:text-7xl">
+            {fmt(followers)}
+          </p>
+          {next !== null && missing !== null && (
+            <div className="mt-6 max-w-md">
+              <div
+                className="h-1 overflow-hidden rounded-full bg-[var(--surface-2)]"
+                role="progressbar"
+                aria-valuenow={Math.round(progress)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`Progresso para ${fmt(next)} seguidores`}
+              >
                 <div
-                  className="mt-3.5 h-2 overflow-hidden rounded-full bg-white/15"
-                  role="progressbar"
-                  aria-valuenow={Math.round(progress)}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label={`Progresso para ${fmt(next)} seguidores`}
-                >
-                  <div className="h-full rounded-full bg-lime-400" style={{ width: `${progress}%` }} />
-                </div>
-                <p className="mt-2 flex items-center gap-1.5 text-sm font-bold text-lime-300">
-                  <Target size={15} aria-hidden />
-                  Faltam {fmt(missing)} para os {fmtCompact(next)}
-                </p>
-              </>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-6 sm:col-span-2 sm:gap-0">
-            <div className="sm:border-l sm:border-white/10 sm:px-7">
-              <p className="text-xs font-bold uppercase tracking-widest text-emerald-100/70">
-                Visualizações
-              </p>
-              <p className="num mt-1 text-4xl font-black leading-none tracking-tight sm:text-5xl">
-                {fmtCompact(props.views?.value)}
-              </p>
-              <p className="mt-2.5 flex flex-wrap items-center gap-2">
-                <span className="num text-sm text-emerald-100/80">{fmt(props.views?.value)}</span>
-                {props.views && (
-                  <DeltaPill value={props.views.value} previous={props.views.previous} dark />
-                )}
-              </p>
-            </div>
-            <div className="sm:border-l sm:border-white/10 sm:pl-7">
-              <p className="text-xs font-bold uppercase tracking-widest text-emerald-100/70">Interações</p>
-              <p className="num mt-1 text-4xl font-black leading-none tracking-tight sm:text-5xl">
-                {fmtCompact(props.interactions?.value)}
-              </p>
-              <p className="mt-2.5 flex flex-wrap items-center gap-2">
-                <span className="num text-sm text-emerald-100/80">
-                  {fmt(props.comments?.value)} comentários
+                  className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-700"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="mt-2.5 flex items-center gap-1.5 text-sm text-[var(--dim)]">
+                <Target size={14} aria-hidden className="text-[var(--accent)]" />
+                <span>
+                  Faltam <span className="num font-medium text-[var(--text)]">{fmt(missing)}</span>{" "}
+                  para os {fmtCompact(next)}
                 </span>
-                {props.interactions && (
-                  <DeltaPill
-                    value={props.interactions.value}
-                    previous={props.interactions.previous}
-                    dark
-                  />
-                )}
               </p>
             </div>
+          )}
+        </div>
+
+        <div className="mt-8 grid grid-cols-2 gap-6 border-t border-[var(--border)] pt-6">
+          <div>
+            <p className="text-[13px] text-[var(--dim)]">Visualizações</p>
+            <p className="num mt-1 text-3xl font-medium leading-none tracking-tight sm:text-4xl">
+              {fmtCompact(props.views?.value)}
+            </p>
+            <p className="mt-3 flex flex-wrap items-center gap-2">
+              {props.views && <DeltaPill value={props.views.value} previous={props.views.previous} />}
+              <span className="num text-xs text-[var(--dim)]">{fmt(props.views?.value)}</span>
+            </p>
+          </div>
+          <div>
+            <p className="text-[13px] text-[var(--dim)]">Interações</p>
+            <p className="num mt-1 text-3xl font-medium leading-none tracking-tight sm:text-4xl">
+              {fmtCompact(props.interactions?.value)}
+            </p>
+            <p className="mt-3 flex flex-wrap items-center gap-2">
+              {props.interactions && (
+                <DeltaPill value={props.interactions.value} previous={props.interactions.previous} />
+              )}
+              <span className="num text-xs text-[var(--dim)]">
+                {fmt(props.comments?.value)} comentários
+              </span>
+            </p>
           </div>
         </div>
 
-        <div className="mt-6 flex items-center gap-3 border-t border-white/10 pt-4">
-          <span className="hidden text-xs font-bold uppercase tracking-widest text-emerald-100/70 sm:inline">
-            Período
+        <div className="mt-6 flex items-center justify-between gap-3">
+          <span className="hidden text-xs text-[var(--dim)] md:inline">
+            Variação em relação ao período anterior
           </span>
           <div
-            className="flex flex-1 rounded-full bg-white/10 p-1 sm:max-w-md"
+            className="flex w-full rounded-full bg-[var(--surface-2)] p-1 md:w-auto"
             role="group"
             aria-label="Período dos números"
           >
@@ -592,19 +583,16 @@ function Scoreboard(props: {
                 type="button"
                 aria-pressed={props.periodKey === o.key}
                 onClick={() => props.onPeriodChange(o.key)}
-                className={`flex-1 rounded-full px-2 py-1.5 text-sm font-bold transition-colors ${
+                className={`flex-1 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors md:flex-none ${
                   props.periodKey === o.key
-                    ? "bg-lime-400 text-emerald-950"
-                    : "text-emerald-50/80 hover:text-white"
+                    ? "bg-[var(--surface)] text-[var(--text)] shadow-[0_0_0_1px_var(--border)]"
+                    : "text-[var(--dim)] hover:text-[var(--text)]"
                 }`}
               >
                 {o.label}
               </button>
             ))}
           </div>
-          <span className="hidden text-xs text-emerald-100/60 md:inline">
-            variação vs. período anterior
-          </span>
         </div>
       </div>
     </section>
@@ -649,18 +637,18 @@ function BonusProgress({
   const pct = goal > 0 ? Math.min(100, (value / goal) * 100) : 0;
   return (
     <div className="min-w-0">
-      <div className="flex items-center justify-between gap-2">
-        <p className="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold leading-tight">
-          <Icon size={16} strokeWidth={2.4} aria-hidden className="shrink-0 text-lime-300" />
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="flex min-w-0 flex-1 items-center gap-2 text-sm leading-tight">
+          <Icon size={15} strokeWidth={2} aria-hidden className="shrink-0 text-[var(--dim)]" />
           <span className="min-w-0">{label}</span>
         </p>
-        <span className="num shrink-0 text-[15px] font-black">
+        <span className="num shrink-0 text-[15px] font-medium">
           {value}
-          <span className="font-bold text-emerald-100/50">/{goal}</span>
+          <span className="text-[var(--dim)]">/{goal}</span>
         </span>
       </div>
       <div
-        className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/12"
+        className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]"
         role="progressbar"
         aria-valuenow={value}
         aria-valuemin={0}
@@ -668,14 +656,14 @@ function BonusProgress({
         aria-label={`${label}: ${value} de ${goal}`}
       >
         <div
-          className={`h-full rounded-full transition-[width] ${missing === 0 ? "bg-lime-400" : barClass}`}
+          className={`h-full rounded-full transition-[width] duration-700 ${barClass}`}
           style={{ width: `${pct}%` }}
         />
       </div>
-      <p className="mt-1.5 text-xs font-semibold text-emerald-100/70">
+      <p className="mt-1.5 text-xs text-[var(--dim)]">
         {missing === 0 ? (
-          <span className="flex items-center gap-1 font-bold text-lime-300">
-            <Check size={13} strokeWidth={3} aria-hidden /> Meta batida
+          <span className="flex items-center gap-1 font-medium text-[var(--accent)]">
+            <Check size={13} strokeWidth={2.5} aria-hidden /> Meta batida
           </span>
         ) : (
           `Faltam ${missing}`
@@ -699,40 +687,40 @@ function BonusMonthCard({
   const daysLeft = daysBetween(today, month.endsOn);
   let pill: { text: string; className: string; icon?: LucideIcon };
   if (month.outcome === "earned") {
-    pill = { text: "Ganho", className: "bg-lime-400/20 text-lime-300", icon: Check };
+    pill = { text: "Ganho", className: "bg-[var(--accent)]/15 text-[var(--accent-strong)]", icon: Check };
   } else if (month.outcome === "not_earned") {
-    pill = { text: "Não ganho", className: "bg-red-400/20 text-red-300" };
+    pill = { text: "Não ganho", className: "bg-[var(--red)]/15 text-[var(--red)]" };
   } else if (today > month.endsOn) {
-    pill = { text: "Marcar resultado", className: "bg-amber-400/20 text-amber-300" };
+    pill = { text: "Marcar resultado", className: "bg-[var(--amber)]/15 text-[var(--amber)]" };
   } else if (today < month.startsOn) {
-    pill = { text: "Bloqueado", className: "bg-white/10 text-emerald-100/70", icon: Lock };
+    pill = { text: "Bloqueado", className: "bg-[var(--surface-2)] text-[var(--dim)]", icon: Lock };
   } else {
     pill = {
       text: daysLeft === 0 ? "Termina hoje" : `${pluralDays(daysLeft)} restantes`,
-      className: "bg-lime-400/25 text-lime-200",
+      className: "bg-[var(--accent)]/15 text-[var(--accent-strong)]",
     };
   }
   const PillIcon = pill.icon;
   return (
     <li
-      className={`rounded-2xl border p-3 sm:p-3.5 ${
-        isCurrent ? "border-lime-300/60 bg-lime-400/10" : "border-white/10 bg-white/5"
+      className={`rounded-xl border p-3 sm:p-3.5 ${
+        isCurrent ? "border-[var(--accent)]/45 bg-[var(--accent)]/[0.05]" : "border-[var(--border)]"
       }`}
     >
-      <p className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wider text-emerald-100/60">
+      <p className="flex items-center justify-between gap-1 text-xs text-[var(--dim)]">
         Mês {index + 1}
-        {isCurrent && <span className="text-lime-300">Atual</span>}
+        {isCurrent && <span className="font-medium text-[var(--accent)]">Atual</span>}
       </p>
-      <p className="num mt-1 text-xl font-black leading-none text-amber-300 sm:text-2xl">
+      <p className="num mt-1.5 text-xl font-medium leading-none tracking-tight sm:text-2xl">
         {fmtUsd(month.amountUsd)}
       </p>
-      <p className="num mt-1.5 text-xs font-medium text-emerald-100/70">
+      <p className="num mt-1.5 text-xs text-[var(--dim)]">
         {fmtDayMonthNumeric(month.startsOn)} a {fmtDayMonthNumeric(month.endsOn)}
       </p>
       <p
-        className={`mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black leading-tight ${pill.className}`}
+        className={`mt-2.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium leading-tight ${pill.className}`}
       >
-        {PillIcon && <PillIcon size={11} strokeWidth={3} aria-hidden />}
+        {PillIcon && <PillIcon size={11} strokeWidth={2.5} aria-hidden />}
         {pill.text}
       </p>
     </li>
@@ -762,47 +750,41 @@ function BonusProgramSection({ data }: { data: Dashboard }) {
   });
 
   const bonus = data.bonus;
-  const cardStyle = {
-    backgroundImage: "linear-gradient(130deg, #04170d 0%, #0b3d24 58%, #14532d 100%)",
-  };
 
   if (!bonus) {
     return (
       <section
         aria-label="Programa de Crescimento Rápido para Criadores"
-        className="relative mt-3 overflow-hidden rounded-[20px] text-white shadow-lg shadow-green-950/25"
-        style={cardStyle}
+        className="mt-6 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
       >
-        <div className="relative px-5 py-6 sm:px-7">
-          <p className="flex items-center gap-2.5 font-black tracking-tight">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400 text-amber-950">
-              <CircleDollarSign size={22} aria-hidden />
-            </span>
-            <span className="text-lg leading-tight">
-              Programa de Crescimento Rápido
-              <span className="block text-sm font-semibold text-emerald-100/70">
-                Bônus do Facebook pelos reels do Instagram e do Facebook
-              </span>
-            </span>
-          </p>
-          <p className="mt-4 max-w-xl text-sm text-emerald-100/80">
-            Registre o programa para acompanhar aqui as metas de cada mês: quantos reels faltam, os
-            dias de compartilhamento e quanto está em jogo.
-          </p>
-          <button
-            type="button"
-            disabled={seed.isPending}
-            onClick={() => seed.mutate()}
-            className="mt-4 rounded-full bg-amber-400 px-5 py-2.5 font-black text-amber-950 disabled:opacity-50"
-          >
-            {seed.isPending ? "Registrando…" : "Registrar o programa"}
-          </button>
-          {notice && (
-            <p role="status" className="mt-3 text-sm font-bold text-red-300">
-              {notice}
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--amber)]/15 text-[var(--amber)]">
+            <CircleDollarSign size={20} aria-hidden />
+          </span>
+          <div>
+            <h3 className="font-medium tracking-tight">Programa de Crescimento Rápido</h3>
+            <p className="text-[13px] text-[var(--dim)]">
+              Bônus do Facebook pelos reels do Instagram e do Facebook
             </p>
-          )}
+          </div>
         </div>
+        <p className="mt-4 max-w-xl text-sm text-[var(--dim)]">
+          Registre o programa para acompanhar aqui as metas de cada mês: quantos reels faltam, os
+          dias de compartilhamento e quanto está em jogo.
+        </p>
+        <button
+          type="button"
+          disabled={seed.isPending}
+          onClick={() => seed.mutate()}
+          className="mt-4 rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-medium text-[var(--on-accent)] disabled:opacity-50"
+        >
+          {seed.isPending ? "Registrando…" : "Registrar o programa"}
+        </button>
+        {notice && (
+          <p role="status" className="mt-3 text-sm font-medium text-[var(--red)]">
+            {notice}
+          </p>
+        )}
       </section>
     );
   }
@@ -853,148 +835,138 @@ function BonusProgramSection({ data }: { data: Dashboard }) {
 
 
   return (
-    <div className="mt-3">
+    <div className="mt-6">
       <section
         aria-label="Programa de Crescimento Rápido para Criadores"
-        className="relative overflow-hidden rounded-[20px] text-white shadow-lg shadow-green-950/25"
-        style={cardStyle}
+        className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
       >
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.1]">
-          <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full border-2 border-white" />
-          <div className="absolute -right-4 -top-12 h-72 w-72 rounded-full border border-white" />
-        </div>
-        <div className="relative px-5 pb-5 pt-5 sm:px-7 sm:pt-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <p className="flex items-center gap-2.5 font-black tracking-tight">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-400 text-amber-950">
-                <CircleDollarSign size={22} aria-hidden />
-              </span>
-              <span className="text-lg leading-tight">
-                Programa de Crescimento Rápido
-                <span className="block text-[13px] font-semibold text-emerald-100/70">
-                  Bônus do Facebook pelos reels do Instagram e do Facebook
-                </span>
-              </span>
-            </p>
-            <span className="rounded-full bg-amber-400 px-3 py-1 text-[13px] font-black text-amber-950">
-              {programOver
-                ? "Programa encerrado"
-                : `Mês ${currentIdx + 1} de 3 · ${
-                    daysLeft < 0
-                      ? "fechando"
-                      : daysLeft === 0
-                        ? "termina hoje"
-                        : `${pluralDays(daysLeft)} restantes`
-                  }`}
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--amber)]/15 text-[var(--amber)]">
+              <CircleDollarSign size={20} aria-hidden />
             </span>
-          </div>
-
-          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-10">
-            <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-widest text-emerald-100/60">
-                Em jogo neste mês
-              </p>
-              <p className="num mt-1 text-5xl font-black leading-none tracking-tight text-amber-300">
-                {fmtUsd(current.amountUsd)}
-              </p>
-              <p className="mt-2.5 text-sm font-semibold text-emerald-100/80">
-                Ganhou até agora:{" "}
-                <strong className="num text-white">{fmtUsd(earned)}</strong> de{" "}
-                <span className="num">{fmtUsd(totalPossible)}</span> em 3 meses
-              </p>
-              <p className="num mt-1 text-xs font-medium text-emerald-100/60">
-                Mês {currentIdx + 1}: {fmtDayMonth(current.startsOn)} a {fmtDayMonth(current.endsOn)}
+            <div>
+              <h3 className="font-medium leading-tight tracking-tight">Programa de Crescimento Rápido</h3>
+              <p className="text-[13px] text-[var(--dim)]">
+                Bônus do Facebook pelos reels do Instagram e do Facebook
               </p>
             </div>
-
-            <div className="min-w-0 space-y-5">
-              {current.reelsGoal !== null && (
-                <BonusProgress
-                  icon={Clapperboard}
-                  label="Reels do Facebook postados"
-                  value={current.reelsPosted ?? 0}
-                  goal={current.reelsGoal}
-                  barClass="bg-lime-400"
-                />
-              )}
-              {current.sharingGoal !== null && (
-                <BonusProgress
-                  icon={CalendarDays}
-                  label="Dias diferentes de compartilhamento"
-                  value={current.sharingDays ?? 0}
-                  goal={current.sharingGoal}
-                  barClass="bg-lime-400"
-                />
-              )}
-              {current.reelsGoal === null && current.sharingGoal === null && (
-                <p className="text-sm font-semibold text-emerald-100/80">
-                  As metas deste mês ainda não foram registradas.
-                </p>
-              )}
-            </div>
           </div>
-
-          <p className="mt-6 flex items-start gap-2 rounded-2xl bg-white/8 px-4 py-3 text-sm font-semibold leading-snug text-emerald-50">
-            <Zap size={16} strokeWidth={2.6} aria-hidden className="mt-0.5 shrink-0 text-amber-300" />
-            {insight}
-          </p>
-
-          <ol className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3" aria-label="Meses do programa">
-            {bonus.months.map((month, i) => (
-              <BonusMonthCard
-                key={i}
-                month={month}
-                index={i}
-                today={today}
-                isCurrent={i === currentIdx && !programOver}
-              />
-            ))}
-          </ol>
-
-          <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-4">
-            <BonusProgress
-              icon={CalendarDays}
-              label="Progresso semanal"
-              value={bonus.weeklyDone}
-              goal={bonus.weeklyGoal}
-              barClass="bg-amber-400"
-            />
-            <p className="mt-1 text-xs font-semibold text-emerald-100/70">
-              {bonus.weeklyDone >= bonus.weeklyGoal
-                ? "Semana concluída."
-                : `${bonus.weeklyDone}/${bonus.weeklyGoal} concluídos · ${pluralDays(weeklyDaysLeft)} restantes nesta semana`}
-            </p>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3.5">
-            <p className="text-xs font-medium text-emerald-100/60">
-              Contagem automática pelos reels postados no Instagram, a cada atualização do
-              painel.
-              {(current.reelsOffset !== 0 || current.daysOffset !== 0) &&
-                ` Inclui o ajuste conferido na tela do Facebook: ${
-                  current.reelsOffset >= 0 ? "+" : ""
-                }${current.reelsOffset} ${Math.abs(current.reelsOffset) === 1 ? "reel" : "reels"} e ${
-                  current.daysOffset >= 0 ? "+" : ""
-                }${current.daysOffset} ${
-                  Math.abs(current.daysOffset) === 1 ? "dia" : "dias"
-                } que o Facebook contou e não aparecem no Instagram. Se divergir de novo, corrija em “Atualizar números”.`}
-            </p>
-            <button
-              type="button"
-              aria-expanded={editing}
-              onClick={() => setEditing((open) => !open)}
-              className="flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-bold text-white transition-colors hover:bg-white/20"
-            >
-              <Pencil size={14} strokeWidth={2.4} aria-hidden />
-              Atualizar números
-            </button>
-          </div>
-          {notice && (
-            <p role="status" className="mt-2 text-sm font-bold text-amber-300">
-              {notice}
-            </p>
-          )}
+          <span className="rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--dim)]">
+            {programOver
+              ? "Programa encerrado"
+              : `Mês ${currentIdx + 1} de 3, ${
+                  daysLeft < 0
+                    ? "fechando"
+                    : daysLeft === 0
+                      ? "termina hoje"
+                      : `${pluralDays(daysLeft)} restantes`
+                }`}
+          </span>
         </div>
+
+        <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-14">
+          <div className="min-w-0">
+            <p className="text-sm text-[var(--dim)]">Em jogo neste mês</p>
+            <p className="num mt-1 text-5xl font-medium leading-none tracking-tight text-[var(--amber)]">
+              {fmtUsd(current.amountUsd)}
+            </p>
+            <p className="mt-3 text-sm text-[var(--dim)]">
+              Ganhou até agora:{" "}
+              <strong className="num font-medium text-[var(--text)]">{fmtUsd(earned)}</strong> de{" "}
+              <span className="num">{fmtUsd(totalPossible)}</span> em 3 meses
+            </p>
+            <p className="num mt-1 text-xs text-[var(--dim)]">
+              Mês {currentIdx + 1}: {fmtDayMonth(current.startsOn)} a {fmtDayMonth(current.endsOn)}
+            </p>
+          </div>
+
+          <div className="min-w-0 space-y-6">
+            {current.reelsGoal !== null && (
+              <BonusProgress
+                icon={Clapperboard}
+                label="Reels do Facebook postados"
+                value={current.reelsPosted ?? 0}
+                goal={current.reelsGoal}
+                barClass="bg-[var(--accent)]"
+              />
+            )}
+            {current.sharingGoal !== null && (
+              <BonusProgress
+                icon={CalendarDays}
+                label="Dias diferentes de compartilhamento"
+                value={current.sharingDays ?? 0}
+                goal={current.sharingGoal}
+                barClass="bg-[var(--accent)]"
+              />
+            )}
+            {current.reelsGoal === null && current.sharingGoal === null && (
+              <p className="text-sm text-[var(--dim)]">
+                As metas deste mês ainda não foram registradas.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <p className="mt-8 flex items-start gap-2.5 rounded-xl bg-[var(--surface-2)] px-4 py-3 text-sm leading-snug">
+          <Zap size={15} strokeWidth={2} aria-hidden className="mt-0.5 shrink-0 text-[var(--amber)]" />
+          {insight}
+        </p>
+
+        <ol className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3" aria-label="Meses do programa">
+          {bonus.months.map((month, i) => (
+            <BonusMonthCard
+              key={i}
+              month={month}
+              index={i}
+              today={today}
+              isCurrent={i === currentIdx && !programOver}
+            />
+          ))}
+        </ol>
+
+        <div className="mt-4 rounded-xl border border-[var(--border)] p-4">
+          <BonusProgress
+            icon={CalendarDays}
+            label="Progresso semanal"
+            value={bonus.weeklyDone}
+            goal={bonus.weeklyGoal}
+            barClass="bg-[var(--amber)]"
+          />
+          <p className="mt-1 text-xs text-[var(--dim)]">
+            {bonus.weeklyDone >= bonus.weeklyGoal
+              ? "Semana concluída."
+              : `${bonus.weeklyDone}/${bonus.weeklyGoal} concluídos, ${pluralDays(weeklyDaysLeft)} restantes nesta semana`}
+          </p>
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+          <p className="max-w-xl text-xs leading-relaxed text-[var(--dim)]">
+            Contagem automática pelos reels postados no Instagram, a cada atualização do painel.
+            {(current.reelsOffset !== 0 || current.daysOffset !== 0) &&
+              ` Inclui o ajuste conferido na tela do Facebook: ${
+                current.reelsOffset >= 0 ? "+" : ""
+              }${current.reelsOffset} ${Math.abs(current.reelsOffset) === 1 ? "reel" : "reels"} e ${
+                current.daysOffset >= 0 ? "+" : ""
+              }${current.daysOffset} ${
+                Math.abs(current.daysOffset) === 1 ? "dia" : "dias"
+              } que o Facebook contou e não aparecem no Instagram. Se divergir de novo, corrija em “Atualizar números”.`}
+          </p>
+          <button
+            type="button"
+            aria-expanded={editing}
+            onClick={() => setEditing((open) => !open)}
+            className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-[var(--surface-2)]"
+          >
+            <Pencil size={14} strokeWidth={2} aria-hidden />
+            Atualizar números
+          </button>
+        </div>
+        {notice && (
+          <p role="status" className="mt-2 text-sm font-medium text-[var(--accent-strong)]">
+            {notice}
+          </p>
+        )}
       </section>
 
       {editing && (
@@ -1044,7 +1016,7 @@ function BonusEditForm({
   };
 
   const inputClass =
-    "num mt-1 block w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5";
+    "num mt-1 block w-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5";
   const monthFieldsFor = (i: number) =>
     i === 0
       ? FIELDS.saveBonusProgram.month1
@@ -1058,7 +1030,7 @@ function BonusEditForm({
       className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5"
       aria-label="Atualizar números do programa de bônus"
     >
-      <h3 className="font-black tracking-tight">Atualizar o programa</h3>
+      <h3 className="font-medium tracking-tight">Atualizar o programa</h3>
       <p className="mt-0.5 text-sm text-[var(--dim)]">
         A contagem de reels e dias é automática, pelos vídeos postados no Instagram. Aqui você
         ajusta valores, metas, datas e resultados conforme a tela do Facebook. Deixe a meta
@@ -1068,7 +1040,7 @@ function BonusEditForm({
       </p>
       {draft.months.map((month, i) => (
         <fieldset key={i} className="mt-5 border-t border-[var(--border)] pt-4">
-          <legend className="pr-2 text-sm font-black">Mês {i + 1}</legend>
+          <legend className="pr-2 text-sm font-semibold">Mês {i + 1}</legend>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <label className="text-sm font-semibold">
               Valor (US$)
@@ -1088,7 +1060,7 @@ function BonusEditForm({
                 onChange={(e) =>
                   setMonth(i, { outcome: e.target.value as BonusMonth["outcome"] })
                 }
-                className="mt-1 block w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 font-semibold"
+                className="mt-1 block w-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 font-semibold"
               >
                 <option value="pending">Em andamento</option>
                 <option value="earned">Ganho</option>
@@ -1169,7 +1141,7 @@ function BonusEditForm({
         </fieldset>
       ))}
       <fieldset className="mt-5 border-t border-[var(--border)] pt-4">
-        <legend className="pr-2 text-sm font-black">Progresso semanal</legend>
+        <legend className="pr-2 text-sm font-semibold">Progresso semanal</legend>
         <div className="grid grid-cols-3 gap-3">
           <label className="text-sm font-semibold">
             Concluídos
@@ -1213,7 +1185,7 @@ function BonusEditForm({
         </div>
       </fieldset>
       {error && (
-        <p role="alert" className="mt-3 text-sm font-bold text-[var(--red)]">
+        <p role="alert" className="mt-3 text-sm font-medium text-[var(--red)]">
           {error}
         </p>
       )}
@@ -1221,14 +1193,14 @@ function BonusEditForm({
         <button
           type="submit"
           disabled={saving}
-          className="rounded-full bg-[var(--accent)] px-4 py-2 font-bold text-[var(--on-accent)] disabled:opacity-50"
+          className="rounded-full bg-[var(--accent)] px-4 py-2 font-medium text-[var(--on-accent)] disabled:opacity-50"
         >
           {saving ? "Salvando…" : "Salvar programa"}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-full bg-[var(--surface-2)] px-4 py-2 font-bold text-[var(--dim)]"
+          className="rounded-full bg-[var(--surface-2)] px-4 py-2 font-medium text-[var(--dim)]"
         >
           Cancelar
         </button>
@@ -1269,16 +1241,16 @@ function MetricGroup({ title, description, ids, metrics }: (typeof METRIC_GROUPS
           const Icon = METRIC_ICONS[id] ?? Activity;
           const value = metric?.value ?? null;
           return (
-            <li key={id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--surface-2)] text-[var(--accent)]">
-                <Icon size={17} strokeWidth={2.3} aria-hidden />
+            <li key={id} className="flex items-center gap-3 px-5 py-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--dim)]">
+                <Icon size={16} strokeWidth={2} aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">{METRIC_LABELS[id] ?? id}</span>
+                <span className="block truncate text-sm">{METRIC_LABELS[id] ?? id}</span>
                 <span className="num block text-xs text-[var(--dim)]">{fmt(value)}</span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">
-                <span className="num text-lg font-black leading-none">{fmtCompact(value)}</span>
+                <span className="num text-lg font-medium leading-none">{fmtCompact(value)}</span>
                 <DeltaPill value={value} previous={metric?.previous ?? null} invert={id === "unfollows"} />
               </span>
             </li>
@@ -1300,17 +1272,17 @@ function BarRows({
   const max = Math.max(...rows.map((r) => r.value), 1);
   return (
     <Panel title={title}>
-      <ul className="space-y-3.5 px-4 py-4 sm:px-5">
+      <ul className="space-y-4 px-5 pb-5">
         {rows.map((r) => (
           <li key={r.label}>
             <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="font-semibold">{translateSlice(r.label)}</span>
+              <span>{translateSlice(r.label)}</span>
               <span className="num shrink-0 text-[var(--dim)]">
-                <strong className="text-[var(--text)]">{fmtCompact(r.value)}</strong>
-                {r.share ? ` · ${r.share.replace(".", ",")}` : ""}
+                <strong className="font-medium text-[var(--text)]">{fmtCompact(r.value)}</strong>
+                {r.share ? ` (${r.share.replace(".", ",")})` : ""}
               </span>
             </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--surface-2)]">
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-[var(--surface-2)]">
               <div
                 className="h-full rounded-full bg-[var(--accent)]"
                 style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }}
@@ -1367,13 +1339,13 @@ function Overview({
     .slice(0, 3);
 
   return (
-    <div className="mt-8 space-y-8">
+    <div className="mt-12 space-y-12">
       <section aria-label="Métricas do período">
         <SectionHeading
-          title={`Resumo · ${periodLabel(periodKey)}`}
-          description="Todos os números do período, agrupados por tema. As porcentagens comparam com o período anterior de mesma duração."
+          title={`Resumo de ${periodLabel(periodKey)}`}
+          description="Os números do período, por tema. As porcentagens comparam com o período anterior de mesma duração."
         />
-        <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+        <div className="mt-5 grid items-start gap-4 lg:grid-cols-3">
           {METRIC_GROUPS.map((group) => (
             <MetricGroup key={group.title} {...group} metrics={metrics} />
           ))}
@@ -1383,26 +1355,26 @@ function Overview({
       {daily.length > 0 && (
         <Panel
           title="Visualizações por dia"
-          description={`Últimos 30 dias · média de ${fmtCompact(Math.round(avgDaily))} por dia`}
+          description={`Últimos 30 dias, média de ${fmtCompact(Math.round(avgDaily))} por dia`}
         >
-          <div className="px-4 py-4 sm:px-5">
+          <div className="px-5 pb-5">
             <div className="relative">
               <div
                 aria-hidden
-                className="absolute inset-x-0 border-t border-dashed border-[var(--dim)]/50"
+                className="absolute inset-x-0 border-t border-dashed border-[var(--dim)]/40"
                 style={{ bottom: `${(avgDaily / maxDaily) * 100}%` }}
               />
-              <div className="flex h-36 items-end gap-[3px]">
+              <div className="flex h-40 items-end gap-[3px]">
                 {daily.map((d) => (
                   <div
                     key={d.date}
                     title={`${fmtDate(d.date)}: ${fmt(d.value)} visualizações`}
-                    className="min-w-0 flex-1 rounded-t-[3px]"
+                    className="bar-grow min-w-0 flex-1 rounded-t-[3px]"
                     style={{
                       height: `${Math.max(2, (d.value / maxDaily) * 100)}%`,
                       backgroundColor:
                         d.date === peakDay.date ? "var(--lime)" : "var(--accent)",
-                      opacity: d.date === peakDay.date ? 1 : 0.72,
+                      opacity: d.date === peakDay.date ? 1 : 0.5,
                     }}
                   />
                 ))}
@@ -1411,8 +1383,8 @@ function Overview({
             <div className="mt-2.5 flex flex-wrap justify-between gap-2 text-xs text-[var(--dim)]">
               <span>{fmtDate(daily[0]?.date)}</span>
               <span>
-                Pico de <strong className="num text-[var(--text)]">{fmtCompact(maxDaily)}</strong> em{" "}
-                {fmtDate(peakDay.date)} · linha tracejada = média
+                Pico de <strong className="num font-medium text-[var(--text)]">{fmtCompact(maxDaily)}</strong> em{" "}
+                {fmtDate(peakDay.date)}, linha tracejada é a média
               </span>
               <span>{fmtDate(daily[daily.length - 1]?.date)}</span>
             </div>
@@ -1426,7 +1398,7 @@ function Overview({
             title="De onde vieram as views"
             description="Recorte dos últimos 30 dias."
           />
-          <div className="mt-4 grid items-start gap-4 md:grid-cols-3">
+          <div className="mt-5 grid items-start gap-4 md:grid-cols-3">
             <BarRows title="Por formato" rows={payload.viewsBreakdown30.contentType} />
             <BarRows title="Por plataforma" rows={payload.viewsBreakdown30.platform} />
             <BarRows title="Quem assistiu" rows={payload.viewsBreakdown30.followerStatus} />
@@ -1443,13 +1415,13 @@ function Overview({
               <button
                 type="button"
                 onClick={onSeePosts}
-                className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-sm font-bold text-[var(--accent-strong)]"
+                className="rounded-full border border-[var(--border)] px-3.5 py-1.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
               >
                 Ver ranking completo
               </button>
             }
           />
-          <Panel className="mt-4">
+          <Panel className="mt-5">
             <ol className="divide-y divide-[var(--border)]">
               {topPosts.map((post, i) => (
                 <PostRow key={post.mediaId} post={post} rank={i + 1} highlight="views" />
@@ -1464,10 +1436,10 @@ function Overview({
 
 /* ----------------------------------- posts --------------------------------- */
 
-const RANK_STYLES: Record<number, { bg: string; color: string }> = {
-  1: { bg: "#f59e0b", color: "#1c1005" },
-  2: { bg: "#cbd5e1", color: "#1e293b" },
-  3: { bg: "#d97706", color: "#fff7ed" },
+const RANK_COLORS: Record<number, string> = {
+  1: "var(--amber)",
+  2: "#b8c4bc",
+  3: "#c8895a",
 };
 
 function PostRow({ post, rank, highlight }: { post: Post; rank: number; highlight: SortKey }) {
@@ -1479,24 +1451,19 @@ function PostRow({ post, rank, highlight }: { post: Post; rank: number; highligh
     { key: "shares", label: "compart.", value: post.shares, icon: Share2 },
     { key: "reposts", label: "reposts", value: post.reposts, icon: Repeat2 },
   ];
-  const medal = RANK_STYLES[rank];
   return (
-    <li className="flex items-start gap-3.5 px-4 py-4 sm:px-5">
+    <li className="flex items-start gap-4 px-5 py-4">
       <span
-        className="num flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[15px] font-black"
-        style={
-          medal
-            ? { backgroundColor: medal.bg, color: medal.color }
-            : { backgroundColor: "var(--surface-2)", color: "var(--dim)" }
-        }
+        className="num w-6 shrink-0 pt-px text-center text-base font-medium"
+        style={{ color: RANK_COLORS[rank] ?? "var(--dim)" }}
         aria-label={`Posição ${rank}`}
       >
         {rank}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 font-semibold leading-snug">{firstLine}</p>
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--dim)]">
-          <span className="rounded-full bg-[var(--surface-2)] px-2 py-0.5 font-bold uppercase tracking-wide text-[var(--accent-strong)]">
+        <p className="line-clamp-2 font-medium leading-snug">{firstLine}</p>
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--dim)]">
+          <span className="rounded-md bg-[var(--surface-2)] px-1.5 py-0.5 font-medium">
             {FORMAT_LABELS[post.format] ?? post.format}
           </span>
           <span>{fmtDate(post.publishedAt)}</span>
@@ -1505,24 +1472,29 @@ function PostRow({ post, rank, highlight }: { post: Post; rank: number; highligh
               href={post.permalink}
               target="_blank"
               rel="noreferrer"
-              className="font-bold text-[var(--accent-strong)] underline decoration-2 underline-offset-2"
+              className="font-medium text-[var(--accent-strong)] underline-offset-2 hover:underline"
               aria-label={`Abrir no Instagram: ${firstLine.slice(0, 60)}`}
             >
               Abrir no Instagram
             </a>
           )}
         </p>
-        <dl className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5">
+        <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5">
           {stats.map((s) => {
             const Icon = s.icon;
             const active = highlight === s.key;
             return (
               <div
                 key={s.key}
-                className={`flex items-center gap-1.5 ${active ? "text-[var(--accent-strong)]" : "text-[var(--dim)]"}`}
+                className={`flex items-center gap-1.5 ${active ? "text-[var(--text)]" : "text-[var(--dim)]"}`}
               >
-                <Icon size={14} strokeWidth={2.4} aria-hidden />
-                <dd className={`num ${active ? "text-base font-black" : "text-sm font-bold"}`}>
+                <Icon
+                  size={14}
+                  strokeWidth={2}
+                  aria-hidden
+                  className={active ? "text-[var(--accent)]" : ""}
+                />
+                <dd className={`num ${active ? "text-base font-medium" : "text-sm"}`}>
                   {fmtCompact(s.value)}
                 </dd>
                 <dt className="text-xs">{s.label}</dt>
@@ -1562,12 +1534,12 @@ function PostsSection({ posts }: { posts: Post[] }) {
   }, [posts, sort, format, query]);
 
   return (
-    <div className="mt-8">
+    <div className="mt-10">
       <SectionHeading
         title="Ranking de posts"
         description="Posts e reels publicados no último ano, com números acumulados até hoje — os mais antigos tiveram mais tempo para acumular."
       />
-      <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Ordenar posts por">
+      <div className="mt-5 flex flex-wrap gap-1.5" role="group" aria-label="Ordenar posts por">
         {sorts.map((s) => {
           const Icon = s.icon;
           const active = sort === s.key;
@@ -1577,26 +1549,26 @@ function PostsSection({ posts }: { posts: Post[] }) {
               type="button"
               aria-pressed={active}
               onClick={() => setSort(s.key)}
-              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold transition-colors ${
+              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors ${
                 active
-                  ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                  : "border border-[var(--border)] bg-[var(--surface)] text-[var(--dim)] hover:text-[var(--text)]"
+                  ? "border-[var(--accent)]/40 bg-[var(--accent)]/12 text-[var(--accent-strong)]"
+                  : "border-[var(--border)] text-[var(--dim)] hover:text-[var(--text)]"
               }`}
             >
-              <Icon size={15} strokeWidth={2.4} aria-hidden />
+              <Icon size={14} strokeWidth={2} aria-hidden />
               {s.label}
             </button>
           );
         })}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <label className="flex items-center gap-2 text-sm font-semibold">
+        <label className="flex items-center gap-2 text-sm text-[var(--dim)]">
           Formato
           <select
             aria-label="Filtrar por formato"
             value={format}
             onChange={(e) => setFormat(e.target.value)}
-            className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 font-semibold"
+            className="border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-[var(--text)]"
           >
             <option value="all">Todos</option>
             {formats.map((f) => (
@@ -1618,13 +1590,13 @@ function PostsSection({ posts }: { posts: Post[] }) {
             placeholder="Buscar na legenda…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] py-1.5 pl-9 pr-3"
+            className="w-full border border-[var(--border)] bg-[var(--surface)] py-1.5 pl-9 pr-3 text-sm placeholder:text-[var(--dim)]"
           />
         </label>
       </div>
       {visible.length === 0 ? (
         <Panel className="mt-4">
-          <p className="px-5 py-12 text-center font-semibold text-[var(--dim)]">
+          <p className="px-5 py-12 text-center text-sm text-[var(--dim)]">
             Nenhum post encontrado com esse filtro.
           </p>
         </Panel>
@@ -1652,17 +1624,17 @@ function StatTile({ id, metrics }: { id: string; metrics: MetricMap }) {
   const m = metrics.get(id);
   const Icon = METRIC_ICONS[id] ?? Activity;
   return (
-    <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
-      <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--dim)]">
-        <Icon size={14} strokeWidth={2.4} aria-hidden className="shrink-0 text-[var(--accent)]" />
+    <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+      <p className="flex items-center gap-1.5 text-[13px] text-[var(--dim)]">
+        <Icon size={14} strokeWidth={2} aria-hidden className="shrink-0" />
         <span className="truncate">{METRIC_LABELS[id] ?? id}</span>
       </p>
-      <p className="num mt-1.5 text-3xl font-black leading-none tracking-tight">
+      <p className="num mt-2 text-3xl font-medium leading-none tracking-tight">
         {fmtCompact(m?.value)}
       </p>
-      <p className="mt-2 flex items-center gap-2">
-        <span className="num text-xs text-[var(--dim)]">{fmt(m?.value)}</span>
+      <p className="mt-3 flex flex-wrap items-center gap-2">
         {m && <DeltaPill value={m.value} previous={m.previous} invert={id === "unfollows"} />}
+        <span className="num text-xs text-[var(--dim)]">{fmt(m?.value)}</span>
       </p>
     </div>
   );
@@ -1690,42 +1662,51 @@ function FollowerChart({ days }: { days: { date: string; followers: number }[] }
   return (
     <Panel
       title="Evolução de seguidores"
-      description={`${fmtDate(first.date)} – ${fmtDate(last.date)} · ${diff >= 0 ? "+" : ""}${fmt(diff)} no período`}
+      description={`${fmtDate(first.date)} – ${fmtDate(last.date)}, ${diff >= 0 ? "+" : ""}${fmt(diff)} no período`}
     >
-      <div className="px-4 py-4 sm:px-5">
+      <div className="px-5 pb-5">
         <svg
           viewBox={`0 0 ${w} ${h}`}
           className="w-full"
           role="img"
           aria-label={`Seguidores de ${fmt(first.followers)} para ${fmt(last.followers)}, pico de ${fmt(peak.followers)} em ${fmtDate(peak.date)}`}
         >
-          <polygon points={area} fill="var(--accent)" opacity="0.14" />
+          <defs>
+            <linearGradient id="followers-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <polygon points={area} fill="url(#followers-fill)" />
           <polyline
             points={line}
             fill="none"
             stroke="var(--accent)"
-            strokeWidth="3"
+            strokeWidth="2"
             strokeLinejoin="round"
             strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
           />
-          <circle cx={x(peakIndex)} cy={y(peak.followers)} r="5" fill="var(--lime)" />
-          <circle cx={x(days.length - 1)} cy={y(last.followers)} r="5" fill="var(--accent)" />
+          <circle cx={x(peakIndex)} cy={y(peak.followers)} r="4" fill="var(--lime)" />
+          <circle cx={x(days.length - 1)} cy={y(last.followers)} r="4" fill="var(--accent)" />
         </svg>
-        <div className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
-          <div className="rounded-[10px] bg-[var(--surface-2)] px-2 py-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">Início</p>
-            <p className="num font-black">{fmt(first.followers)}</p>
+        <div className="mt-4 grid grid-cols-3 gap-4 border-t border-[var(--border)] pt-4 text-sm">
+          <div>
+            <p className="text-xs text-[var(--dim)]">Início</p>
+            <p className="num mt-0.5 font-medium">{fmt(first.followers)}</p>
           </div>
-          <div className="rounded-[10px] bg-[var(--surface-2)] px-2 py-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">Pico</p>
-            <p className="num font-black">
+          <div>
+            <p className="text-xs text-[var(--dim)]">Pico</p>
+            <p className="num mt-0.5 font-medium">
               {fmt(peak.followers)}{" "}
-              <span className="text-xs font-semibold text-[var(--dim)]">{fmtDate(peak.date)}</span>
+              <span className="block text-xs font-normal text-[var(--dim)] sm:inline">
+                {fmtDate(peak.date)}
+              </span>
             </p>
           </div>
-          <div className="rounded-[10px] bg-[var(--surface-2)] px-2 py-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">Hoje</p>
-            <p className="num font-black">{fmt(last.followers)}</p>
+          <div>
+            <p className="text-xs text-[var(--dim)]">Hoje</p>
+            <p className="num mt-0.5 font-medium">{fmt(last.followers)}</p>
           </div>
         </div>
       </div>
@@ -1743,7 +1724,7 @@ function FollowersSection({
   metrics: MetricMap;
 }) {
   return (
-    <div className="mt-8 space-y-8">
+    <div className="mt-10 space-y-12">
       <section>
         <SectionHeading
           title="Seguidores"
@@ -1751,7 +1732,7 @@ function FollowersSection({
             data.followerDays[0] ? fmtDate(data.followerDays[0].date) : "—"
           }. Marcos anteriores podem ser registrados manualmente; os próximos são detectados automaticamente.`}
         />
-        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatTile id="followers_total" metrics={metrics} />
           <StatTile id="follows" metrics={metrics} />
           <StatTile id="unfollows" metrics={metrics} />
@@ -1844,7 +1825,7 @@ function MilestonesSection({
         title={`Quando bateu cada 1k ${platform === "instagram" ? "no Instagram" : "no Facebook"}`}
         description={
           platform === "instagram" && followers !== null
-            ? `Próximo marco: ${fmt(nextThreshold)} — faltam ${fmt(nextThreshold - followers)} seguidores.`
+            ? `Próximo marco: ${fmt(nextThreshold)}, faltam ${fmt(nextThreshold - followers)} seguidores.`
             : undefined
         }
         action={
@@ -1854,7 +1835,7 @@ function MilestonesSection({
               onClick={() =>
                 setEditing({ threshold: nextThreshold, reachedOn: "", note: "", thresholdEditable: true })
               }
-              className="flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-sm font-bold text-[var(--on-accent)]"
+              className="flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-sm font-medium text-[var(--on-accent)]"
             >
               <Plus size={15} strokeWidth={2.6} aria-hidden />
               Registrar marco
@@ -1863,7 +1844,7 @@ function MilestonesSection({
         }
       />
       {notice && (
-        <p role="status" className="mt-2 text-sm font-bold text-[var(--accent-strong)]">
+        <p role="status" className="mt-2 text-sm font-medium text-[var(--accent-strong)]">
           {notice}
         </p>
       )}
@@ -1873,7 +1854,7 @@ function MilestonesSection({
           onSubmit={submit}
           className="mt-4 rounded-[var(--radius)] border border-[var(--accent)]/40 bg-[var(--surface)] p-4 sm:p-5"
         >
-          <p className="font-black">
+          <p className="font-semibold">
             {editing.thresholdEditable
               ? "Registrar marco do Facebook"
               : `Marco de ${fmt(editing.threshold)} seguidores`}
@@ -1891,7 +1872,7 @@ function MilestonesSection({
                   onChange={(e) =>
                     setEditing({ ...editing, threshold: Math.round(Number(e.target.value)) * 1000 })
                   }
-                  className="num mt-1 block w-28 rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5"
+                  className="num mt-1 block w-28 border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5"
                 />
               </label>
             )}
@@ -1902,7 +1883,7 @@ function MilestonesSection({
                 aria-label="Data em que o marco foi batido"
                 value={editing.reachedOn}
                 onChange={(e) => setEditing({ ...editing, reachedOn: e.target.value })}
-                className="mt-1 block rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5"
+                className="mt-1 block border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5"
               />
             </label>
             <label className="min-w-48 flex-1 text-sm font-semibold">
@@ -1914,7 +1895,7 @@ function MilestonesSection({
                 placeholder="Ex.: depois do jogo contra o Vitória"
                 value={editing.note}
                 onChange={(e) => setEditing({ ...editing, note: e.target.value })}
-                className="mt-1 block w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5"
+                className="mt-1 block w-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5"
               />
             </label>
           </div>
@@ -1922,14 +1903,14 @@ function MilestonesSection({
             <button
               type="submit"
               disabled={save.isPending}
-              className="rounded-full bg-[var(--accent)] px-4 py-2 font-bold text-[var(--on-accent)] disabled:opacity-50"
+              className="rounded-full bg-[var(--accent)] px-4 py-2 font-medium text-[var(--on-accent)] disabled:opacity-50"
             >
               Salvar marco
             </button>
             <button
               type="button"
               onClick={() => setEditing(null)}
-              className="rounded-full bg-[var(--surface-2)] px-4 py-2 font-bold text-[var(--dim)]"
+              className="rounded-full bg-[var(--surface-2)] px-4 py-2 font-medium text-[var(--dim)]"
             >
               Cancelar
             </button>
@@ -1938,31 +1919,25 @@ function MilestonesSection({
       )}
 
       {recorded.length > 0 ? (
-        <Panel className="mt-4">
+        <Panel className="mt-5">
           <ol className="relative divide-y divide-[var(--border)]">
             {recorded.map((milestone) => (
-              <li key={milestone.id} className="flex items-center gap-3.5 px-4 py-3.5 sm:px-5">
-                <span
-                  className="num flex h-11 w-14 shrink-0 items-center justify-center rounded-[10px] text-sm font-black"
-                  style={{
-                    backgroundColor: "color-mix(in srgb, var(--amber) 16%, transparent)",
-                    color: "var(--amber)",
-                  }}
-                >
+              <li key={milestone.id} className="flex items-center gap-4 px-5 py-3.5">
+                <span className="num w-14 shrink-0 text-xl font-medium tracking-tight text-[var(--amber)]">
                   {fmtCompact(milestone.threshold)}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-bold">{fmtDate(milestone.reachedOn)}</span>
+                  <span className="block font-medium">{fmtDate(milestone.reachedOn)}</span>
                   <span className="block truncate text-xs text-[var(--dim)]">
                     {milestone.source === "auto" ? "Detectado automaticamente" : "Registrado por você"}
-                    {milestone.note ? ` · ${milestone.note}` : ""}
+                    {milestone.note ? `, ${milestone.note}` : ""}
                   </span>
                 </span>
                 <button
                   type="button"
                   aria-label={`Editar marco de ${fmt(milestone.threshold)}`}
                   onClick={() => startEdit(milestone)}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--dim)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
                 >
                   <Pencil size={16} aria-hidden />
                 </button>
@@ -1971,7 +1946,7 @@ function MilestonesSection({
                   aria-label={`Apagar marco de ${fmt(milestone.threshold)}`}
                   onClick={() => remove.mutate(milestone.id)}
                   disabled={remove.isPending}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--red)] disabled:opacity-50"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--dim)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--red)] disabled:opacity-50"
                 >
                   <Trash2 size={16} aria-hidden />
                 </button>
@@ -1992,7 +1967,7 @@ function MilestonesSection({
 
       {missing.length > 0 && (
         <div className="mt-5">
-          <h3 className="text-sm font-black">Ainda sem data registrada</h3>
+          <h3 className="text-sm font-semibold">Ainda sem data registrada</h3>
           <p className="mt-0.5 text-sm text-[var(--dim)]">
             O Instagram não guarda essas datas antigas. Se você lembra de alguma, toque no marco para
             registrar.
@@ -2006,7 +1981,7 @@ function MilestonesSection({
                 onClick={() =>
                   setEditing({ threshold, reachedOn: "", note: "", thresholdEditable: false })
                 }
-                className="num flex items-center gap-1 rounded-full border border-dashed border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[13px] font-bold text-[var(--dim)] hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
+                className="num flex items-center gap-1 rounded-full border border-dashed border-[var(--border)] px-2.5 py-1 text-[13px] font-medium text-[var(--dim)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
               >
                 <Plus size={13} strokeWidth={2.6} aria-hidden />
                 {fmtCompact(threshold)}
@@ -2056,13 +2031,13 @@ function AudienceSection({ data }: { data: Dashboard }) {
     (v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 
   return (
-    <div className="mt-8 space-y-8">
+    <div className="mt-10 space-y-12">
       <section>
         <SectionHeading
           title="Quem segue a Central"
           description="Perfil dos seguidores nos últimos 30 dias."
         />
-        <div className="mt-4 grid items-start gap-4 md:grid-cols-2">
+        <div className="mt-5 grid items-start gap-4 md:grid-cols-2">
           <BarRows title="Idade" rows={demographics.age} />
           <BarRows title="Gênero" rows={demographics.gender} />
           <BarRows title="Cidades" rows={demographics.cities} />
@@ -2073,9 +2048,9 @@ function AudienceSection({ data }: { data: Dashboard }) {
       {activeTimes.length > 0 && (
         <Panel
           title="Quando os seguidores estão online"
-          description={`Pico: ${WEEKDAYS[bestDay] ?? bestDay}, faixa ${bestBlock}, com ${fmt(best.value)} seguidores ativos. Quanto mais verde, mais gente online — bom horário para postar. Valores em milhares.`}
+          description={`Pico: ${WEEKDAYS[bestDay] ?? bestDay}, faixa ${bestBlock}, com ${fmt(best.value)} seguidores ativos. Quanto mais verde, mais gente online, bom horário para postar. Valores em milhares.`}
         >
-          <div className="px-4 py-4 sm:px-5">
+          <div className="px-5 pb-5">
             <table className="w-full border-separate" style={{ borderSpacing: 3 }}>
               <thead>
                 <tr>
@@ -2083,7 +2058,7 @@ function AudienceSection({ data }: { data: Dashboard }) {
                     Dia
                   </th>
                   {blockLabels.map((label) => (
-                    <th key={label} scope="col" className="text-xs font-bold text-[var(--dim)]">
+                    <th key={label} scope="col" className="text-xs font-medium text-[var(--dim)]">
                       {label}
                     </th>
                   ))}
@@ -2092,7 +2067,7 @@ function AudienceSection({ data }: { data: Dashboard }) {
               <tbody>
                 {Object.keys(WEEKDAYS).map((day) => (
                   <tr key={day}>
-                    <th scope="row" className="pr-1 text-left text-sm font-black">
+                    <th scope="row" className="pr-1 text-left text-sm font-semibold">
                       {WEEKDAYS[day]}
                     </th>
                     {blocks.map((block) => {
@@ -2103,11 +2078,11 @@ function AudienceSection({ data }: { data: Dashboard }) {
                         <td
                           key={block}
                           title={`${WEEKDAYS[day]} ${block}: ${fmt(value)} seguidores ativos`}
-                          className="num rounded-lg py-2 text-center text-[11px] font-bold"
+                          className="num rounded-md py-2 text-center text-[11px] font-medium"
                           style={{
                             backgroundColor: `color-mix(in srgb, var(--accent) ${Math.round(intensity * 100)}%, var(--surface-2))`,
-                            color: intensity > 0.55 ? "#fff" : "var(--dim)",
-                            boxShadow: isBest ? "inset 0 0 0 2px var(--lime)" : undefined,
+                            color: intensity > 0.55 ? "var(--on-accent)" : "var(--dim)",
+                            boxShadow: isBest ? "inset 0 0 0 1.5px var(--text)" : undefined,
                           }}
                         >
                           {thousands(value)}
@@ -2139,20 +2114,20 @@ function FacebookSection({
   const fbViews = metrics.get("facebook_views");
   const platform = data.payload?.viewsBreakdown30.platform ?? [];
   return (
-    <div className="space-y-8">
+    <div className="space-y-12">
       <BonusProgramSection data={data} />
       <section>
         <SectionHeading
           title="Facebook"
           description="Parte do conteúdo do Instagram também aparece no Facebook, e o próprio Instagram reporta essas visualizações. Os insights completos da Página (seguidores, posts, comentários) precisam do Facebook conectado."
         />
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
           <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--dim)]">
-              <Facebook size={14} strokeWidth={2.4} aria-hidden className="text-[var(--accent)]" />
-              Visualizações no Facebook · {periodLabel(periodKey)}
+            <p className="flex items-center gap-1.5 text-[13px] text-[var(--dim)]">
+              <Facebook size={14} strokeWidth={2} aria-hidden />
+              Visualizações no Facebook, {periodLabel(periodKey)}
             </p>
-            <p className="num mt-2 text-4xl font-black leading-none tracking-tight">
+            <p className="num mt-2 text-4xl font-medium leading-none tracking-tight">
               {fmtCompact(fbViews?.value)}
             </p>
             <p className="mt-2.5 flex items-center gap-2">
@@ -2160,12 +2135,12 @@ function FacebookSection({
               {fbViews && <DeltaPill value={fbViews.value} previous={fbViews.previous} />}
             </p>
           </div>
-          {platform.length > 0 && <BarRows title="Views por plataforma · 30 dias" rows={platform} />}
+          {platform.length > 0 && <BarRows title="Views por plataforma, 30 dias" rows={platform} />}
         </div>
 
         <div className="mt-4 rounded-[var(--radius)] border border-dashed border-[var(--border)] bg-[var(--surface)] p-5">
-          <h3 className="flex items-center gap-2 font-black tracking-tight">
-            <Facebook size={18} aria-hidden className="text-[var(--accent)]" />
+          <h3 className="flex items-center gap-2 font-medium tracking-tight">
+            <Facebook size={17} aria-hidden className="text-[var(--dim)]" />
             Conectar o Facebook para ver tudo aqui
           </h3>
           <p className="mt-1.5 max-w-2xl text-sm text-[var(--dim)]">
