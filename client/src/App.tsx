@@ -10,6 +10,7 @@ BarChart3,
 Bookmark,
 CalendarDays,
 Check,
+ChevronDown,
 CircleDollarSign,
 CircleUserRound,
 Clapperboard,
@@ -309,79 +310,76 @@ export function App() {
           className="pt-3 text-xs font-medium text-[var(--dim)]"
         />
 
-        {dashboard.isPending && (
-          <div className="py-24 text-center">
-            <RefreshCw size={28} aria-hidden className="mx-auto animate-spin text-[var(--accent)]" />
-            <p className="mt-3 font-semibold text-[var(--dim)]">Carregando o painel…</p>
-          </div>
-        )}
-        {dashboard.error && (
-          <p className="py-24 text-center font-semibold text-[var(--red)]">
-            Não foi possível carregar o painel. Tente de novo em instantes.
-          </p>
-        )}
-
-        {data && tab === "geral" && <BonusProgramSection data={data} />}
-
-        {data && !payload && (
-          <section className="py-14 text-center">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--surface-2)] text-[var(--accent)]">
-              <Instagram size={28} aria-hidden />
-            </span>
-            <h1 className="mt-4 text-2xl font-medium tracking-tight">Insights do @centraldoffc</h1>
-            <p className="mx-auto mt-2 max-w-md text-[var(--dim)]">
-              {refreshing
-                ? "Buscando os insights do Instagram… leva alguns segundos. Assim que terminar, os números aparecem aqui."
-                : "Ainda não há dados salvos. Toque no botão abaixo para buscar os insights do Instagram pela primeira vez."}
-            </p>
-            {!refreshing && (
-              <button
-                type="button"
-                onClick={() => refresh.mutate()}
-                className="mt-5 rounded-full bg-[var(--accent)] px-5 py-2.5 font-medium text-[var(--on-accent)]"
-              >
-                Buscar insights agora
-              </button>
-            )}
-            <div className="mt-10 text-left">
-              <MilestonesSection data={data} platform="instagram" followers={followers} />
+        <div className="mt-6 space-y-10">
+          {dashboard.isPending && (
+            <div className="py-24 text-center">
+              <RefreshCw size={28} aria-hidden className="mx-auto animate-spin text-[var(--accent)]" />
+              <p className="mt-3 text-[var(--dim)]">Carregando o painel…</p>
             </div>
-          </section>
-        )}
+          )}
+          {dashboard.error && (
+            <p className="py-24 text-center font-medium text-[var(--red)]">
+              Não foi possível carregar o painel. Tente de novo em instantes.
+            </p>
+          )}
 
-        {data && payload && period && (
-          <>
-            {tab === "geral" && (
-              <Scoreboard
-                username={payload.username}
-                followers={followers}
-                views={metrics.get("views") ?? null}
-                interactions={metrics.get("total_interactions") ?? null}
-                comments={metrics.get("comments") ?? null}
-                periodKey={period.key}
-                onPeriodChange={setPeriodKey}
-                since={period.since}
-                until={period.until}
-              />
-            )}
-            {tab === "geral" && (
-              <Overview
-                data={data}
-                metrics={metrics}
-                periodKey={period.key}
-                onSeePosts={() => setTab("posts")}
-              />
-            )}
-            {tab === "posts" && <PostsSection posts={data.posts} />}
-            {tab === "seguidores" && (
-              <FollowersSection data={data} followers={followers} metrics={metrics} />
-            )}
-            {tab === "publico" && <AudienceSection data={data} />}
-            {tab === "facebook" && (
-              <FacebookSection data={data} metrics={metrics} periodKey={period.key} />
-            )}
-          </>
-        )}
+          {data && !payload && (
+            <>
+              {tab === "geral" && <BonusSummary data={data} onOpen={() => setTab("facebook")} />}
+              <section className="py-6 text-center">
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--surface-2)] text-[var(--accent)]">
+                  <Instagram size={28} aria-hidden />
+                </span>
+                <h1 className="mt-4 text-2xl font-medium tracking-tight">Insights do @centraldoffc</h1>
+                <p className="mx-auto mt-2 max-w-md text-[var(--dim)]">
+                  {refreshing
+                    ? "Buscando os insights do Instagram… leva alguns segundos. Assim que terminar, os números aparecem aqui."
+                    : "Ainda não há dados salvos. Toque no botão abaixo para buscar os insights do Instagram pela primeira vez."}
+                </p>
+                {!refreshing && (
+                  <button
+                    type="button"
+                    onClick={() => refresh.mutate()}
+                    className="mt-5 rounded-full bg-[var(--accent)] px-5 py-2.5 font-medium text-[var(--on-accent)]"
+                  >
+                    Buscar insights agora
+                  </button>
+                )}
+                <div className="mt-10 text-left">
+                  <MilestonesSection data={data} platform="instagram" followers={followers} />
+                </div>
+              </section>
+            </>
+          )}
+
+          {data && payload && period && (
+            <>
+              {tab === "geral" && (
+                <>
+                  <Scoreboard
+                    username={payload.username}
+                    followers={followers}
+                    periodKey={period.key}
+                    onPeriodChange={setPeriodKey}
+                    since={period.since}
+                    until={period.until}
+                  />
+                  <PeriodSummary metrics={metrics} periodKey={period.key} />
+                  <BonusSummary data={data} onOpen={() => setTab("facebook")} />
+                  <Overview data={data} onSeePosts={() => setTab("posts")} />
+                </>
+              )}
+              {tab === "posts" && <PostsSection posts={data.posts} />}
+              {tab === "seguidores" && (
+                <FollowersSection data={data} followers={followers} metrics={metrics} />
+              )}
+              {tab === "publico" && <AudienceSection data={data} />}
+              {tab === "facebook" && (
+                <FacebookSection data={data} metrics={metrics} periodKey={period.key} />
+              )}
+            </>
+          )}
+        </div>
       </main>
     </div>
   );
@@ -474,9 +472,6 @@ function DeltaPill({
 function Scoreboard(props: {
   username: string;
   followers: number | null;
-  views: { value: number | null; previous: number | null } | null;
-  interactions: { value: number | null; previous: number | null } | null;
-  comments: { value: number | null; previous: number | null } | null;
   periodKey: PeriodKey;
   onPeriodChange: (p: PeriodKey) => void;
   since: string;
@@ -495,7 +490,7 @@ function Scoreboard(props: {
   return (
     <section
       aria-label="Placar principal"
-      className="relative mt-6 overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)]"
+      className="relative overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)]"
     >
       <div aria-hidden className="hero-glow pointer-events-none absolute inset-0" />
 
@@ -540,37 +535,8 @@ function Scoreboard(props: {
           )}
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-6 border-t border-[var(--border)] pt-6">
-          <div>
-            <p className="text-[13px] text-[var(--dim)]">Visualizações</p>
-            <p className="num mt-1 text-3xl font-medium leading-none tracking-tight sm:text-4xl">
-              {fmtCompact(props.views?.value)}
-            </p>
-            <p className="mt-3 flex flex-wrap items-center gap-2">
-              {props.views && <DeltaPill value={props.views.value} previous={props.views.previous} />}
-              <span className="num text-xs text-[var(--dim)]">{fmt(props.views?.value)}</span>
-            </p>
-          </div>
-          <div>
-            <p className="text-[13px] text-[var(--dim)]">Interações</p>
-            <p className="num mt-1 text-3xl font-medium leading-none tracking-tight sm:text-4xl">
-              {fmtCompact(props.interactions?.value)}
-            </p>
-            <p className="mt-3 flex flex-wrap items-center gap-2">
-              {props.interactions && (
-                <DeltaPill value={props.interactions.value} previous={props.interactions.previous} />
-              )}
-              <span className="num text-xs text-[var(--dim)]">
-                {fmt(props.comments?.value)} comentários
-              </span>
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-6 flex items-center justify-between gap-3">
-          <span className="hidden text-xs text-[var(--dim)] md:inline">
-            Variação em relação ao período anterior
-          </span>
+        <div className="mt-8 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-6">
+          <span className="hidden text-xs text-[var(--dim)] md:inline">O período vale para o resumo logo abaixo</span>
           <div
             className="flex w-full rounded-full bg-[var(--surface-2)] p-1 md:w-auto"
             role="group"
@@ -726,6 +692,62 @@ function BonusMonthCard({
   );
 }
 
+function BonusSummary({ data, onOpen }: { data: Dashboard; onOpen: () => void }) {
+  const bonus = data.bonus;
+  if (!bonus) return null;
+  const today = todaySaoPaulo();
+  const idx = bonusCurrentIndex(bonus.months, today);
+  const current = bonus.months[idx] as BonusMonth;
+  const programOver = today > (bonus.months[bonus.months.length - 1] as BonusMonth).endsOn;
+  const daysLeft = daysBetween(today, current.endsOn);
+  const posted = current.reelsPosted ?? 0;
+  const pct =
+    current.reelsGoal !== null && current.reelsGoal > 0
+      ? Math.min(100, (posted / current.reelsGoal) * 100)
+      : 0;
+  const timeText = programOver
+    ? "programa encerrado"
+    : daysLeft < 0
+      ? "fechando"
+      : daysLeft === 0
+        ? "termina hoje"
+        : `${pluralDays(daysLeft)} restantes`;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label="Abrir detalhes do bônus do Facebook"
+      className="flex w-full items-center gap-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-left transition-colors hover:bg-[var(--surface-2)]"
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--amber)]/15 text-[var(--amber)]">
+        <CircleDollarSign size={20} aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium">
+          Bônus do Facebook, mês {idx + 1} de 3
+        </span>
+        <span className="mt-0.5 block text-xs text-[var(--dim)]">
+          {current.reelsGoal !== null
+            ? `${posted}/${current.reelsGoal} reels, ${timeText}`
+            : `Metas ainda não registradas, ${timeText}`}
+        </span>
+        {current.reelsGoal !== null && (
+          <span className="mt-2.5 block h-1 overflow-hidden rounded-full bg-[var(--surface-2)]">
+            <span
+              className="block h-full rounded-full bg-[var(--accent)] transition-[width] duration-700"
+              style={{ width: `${pct}%` }}
+            />
+          </span>
+        )}
+      </span>
+      <span className="num shrink-0 text-xl font-medium tracking-tight text-[var(--amber)]">
+        {fmtUsd(current.amountUsd)}
+      </span>
+      <ArrowUpRight size={16} aria-hidden className="shrink-0 text-[var(--dim)]" />
+    </button>
+  );
+}
+
 function BonusProgramSection({ data }: { data: Dashboard }) {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
@@ -754,7 +776,7 @@ function BonusProgramSection({ data }: { data: Dashboard }) {
     return (
       <section
         aria-label="Programa de Crescimento Rápido para Criadores"
-        className="mt-6 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+        className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
       >
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--amber)]/15 text-[var(--amber)]">
@@ -834,7 +856,7 @@ function BonusProgramSection({ data }: { data: Dashboard }) {
 
 
   return (
-    <div className="mt-6">
+    <div>
       <section
         aria-label="Programa de Crescimento Rápido para Criadores"
         className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
@@ -1235,27 +1257,22 @@ function MetricGroup({ title, description, ids, metrics }: (typeof METRIC_GROUPS
   if (rows.length === 0) return null;
   return (
     <Panel title={title} description={description}>
-      <ul className="divide-y divide-[var(--border)]">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-7 px-5 pb-6 sm:grid-cols-3 lg:grid-cols-4">
         {rows.map(({ id, metric }) => {
-          const Icon = METRIC_ICONS[id] ?? Activity;
           const value = metric?.value ?? null;
           return (
-            <li key={id} className="flex items-center gap-3 px-5 py-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--dim)]">
-                <Icon size={16} strokeWidth={2} aria-hidden />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm">{METRIC_LABELS[id] ?? id}</span>
-                <span className="num block text-xs text-[var(--dim)]">{fmt(value)}</span>
-              </span>
-              <span className="flex shrink-0 flex-col items-end gap-1">
-                <span className="num text-lg font-medium leading-none">{fmtCompact(value)}</span>
+            <div key={id} className="min-w-0">
+              <dt className="truncate text-[13px] text-[var(--dim)]">{METRIC_LABELS[id] ?? id}</dt>
+              <dd className="num mt-1.5 text-2xl font-medium leading-none tracking-tight" title={fmt(value)}>
+                {fmtCompact(value)}
+              </dd>
+              <dd className="mt-2 min-h-[20px]">
                 <DeltaPill value={value} previous={metric?.previous ?? null} invert={id === "unfollows"} />
-              </span>
-            </li>
+              </dd>
+            </div>
           );
         })}
-      </ul>
+      </dl>
     </Panel>
   );
 }
@@ -1270,7 +1287,7 @@ function BarRows({
   if (rows.length === 0) return null;
   const max = Math.max(...rows.map((r) => r.value), 1);
   return (
-    <Panel title={title}>
+    <Panel title={title} className="h-full">
       <ul className="space-y-4 px-5 pb-5">
         {rows.map((r) => (
           <li key={r.label}>
@@ -1313,17 +1330,23 @@ function translateSlice(label: string): string {
   return map[label] ?? label;
 }
 
-function Overview({
-  data,
-  metrics,
-  periodKey,
-  onSeePosts,
-}: {
-  data: Dashboard;
-  metrics: MetricMap;
-  periodKey: PeriodKey;
-  onSeePosts: () => void;
-}) {
+function PeriodSummary({ metrics, periodKey }: { metrics: MetricMap; periodKey: PeriodKey }) {
+  return (
+    <section aria-label="Métricas do período">
+      <SectionHeading
+        title={`Resumo de ${periodLabel(periodKey)}`}
+        description="Os números do período, por tema. As porcentagens comparam com o período anterior de mesma duração."
+      />
+      <div className="mt-5 space-y-4">
+        {METRIC_GROUPS.map((group) => (
+          <MetricGroup key={group.title} {...group} metrics={metrics} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Overview({ data, onSeePosts }: { data: Dashboard; onSeePosts: () => void }) {
   const payload = data.payload;
   const daily = payload?.dailyViews30 ?? [];
   const maxDaily = Math.max(...daily.map((d) => d.value), 1);
@@ -1338,66 +1361,54 @@ function Overview({
     .slice(0, 3);
 
   return (
-    <div className="mt-12 space-y-12">
-      <section aria-label="Métricas do período">
-        <SectionHeading
-          title={`Resumo de ${periodLabel(periodKey)}`}
-          description="Os números do período, por tema. As porcentagens comparam com o período anterior de mesma duração."
-        />
-        <div className="mt-5 grid items-start gap-4 lg:grid-cols-3">
-          {METRIC_GROUPS.map((group) => (
-            <MetricGroup key={group.title} {...group} metrics={metrics} />
-          ))}
-        </div>
-      </section>
-
+    <>
       {daily.length > 0 && (
-        <Panel
-          title="Visualizações por dia"
-          description={`Últimos 30 dias, média de ${fmtCompact(Math.round(avgDaily))} por dia`}
-        >
-          <div className="px-5 pb-5">
-            <div className="relative">
-              <div
-                aria-hidden
-                className="absolute inset-x-0 border-t border-dashed border-[var(--dim)]/40"
-                style={{ bottom: `${(avgDaily / maxDaily) * 100}%` }}
-              />
-              <div className="flex h-40 items-end gap-[3px]">
-                {daily.map((d) => (
-                  <div
-                    key={d.date}
-                    title={`${fmtDate(d.date)}: ${fmt(d.value)} visualizações`}
-                    className="bar-grow min-w-0 flex-1 rounded-t-[3px]"
-                    style={{
-                      height: `${Math.max(2, (d.value / maxDaily) * 100)}%`,
-                      backgroundColor:
-                        d.date === peakDay.date ? "var(--lime)" : "var(--accent)",
-                      opacity: d.date === peakDay.date ? 1 : 0.5,
-                    }}
-                  />
-                ))}
+        <section aria-label="Visualizações por dia">
+          <SectionHeading
+            title="Visualizações por dia"
+            description={`Últimos 30 dias, média de ${fmtCompact(Math.round(avgDaily))} por dia.`}
+          />
+          <Panel className="mt-5">
+            <div className="px-5 py-5">
+              <div className="relative">
+                <div
+                  aria-hidden
+                  className="absolute inset-x-0 border-t border-dashed border-[var(--dim)]/40"
+                  style={{ bottom: `${(avgDaily / maxDaily) * 100}%` }}
+                />
+                <div className="flex h-40 items-end gap-[3px]">
+                  {daily.map((d) => (
+                    <div
+                      key={d.date}
+                      title={`${fmtDate(d.date)}: ${fmt(d.value)} visualizações`}
+                      className="bar-grow min-w-0 flex-1 rounded-t-[3px]"
+                      style={{
+                        height: `${Math.max(2, (d.value / maxDaily) * 100)}%`,
+                        backgroundColor: d.date === peakDay.date ? "var(--lime)" : "var(--accent)",
+                        opacity: d.date === peakDay.date ? 1 : 0.5,
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-[var(--dim)]">
+                <span>{fmtDate(daily[0]?.date)}</span>
+                <span>
+                  Pico de{" "}
+                  <strong className="num font-medium text-[var(--text)]">{fmtCompact(maxDaily)}</strong> em{" "}
+                  {fmtDate(peakDay.date)}, linha tracejada é a média
+                </span>
+                <span>{fmtDate(daily[daily.length - 1]?.date)}</span>
               </div>
             </div>
-            <div className="mt-2.5 flex flex-wrap justify-between gap-2 text-xs text-[var(--dim)]">
-              <span>{fmtDate(daily[0]?.date)}</span>
-              <span>
-                Pico de <strong className="num font-medium text-[var(--text)]">{fmtCompact(maxDaily)}</strong> em{" "}
-                {fmtDate(peakDay.date)}, linha tracejada é a média
-              </span>
-              <span>{fmtDate(daily[daily.length - 1]?.date)}</span>
-            </div>
-          </div>
-        </Panel>
+          </Panel>
+        </section>
       )}
 
       {payload && (
         <section aria-label="De onde vieram as visualizações">
-          <SectionHeading
-            title="De onde vieram as views"
-            description="Recorte dos últimos 30 dias."
-          />
-          <div className="mt-5 grid items-start gap-4 md:grid-cols-3">
+          <SectionHeading title="De onde vieram as views" description="Recorte dos últimos 30 dias." />
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
             <BarRows title="Por formato" rows={payload.viewsBreakdown30.contentType} />
             <BarRows title="Por plataforma" rows={payload.viewsBreakdown30.platform} />
             <BarRows title="Quem assistiu" rows={payload.viewsBreakdown30.followerStatus} />
@@ -1429,7 +1440,7 @@ function Overview({
           </Panel>
         </section>
       )}
-    </div>
+    </>
   );
 }
 
@@ -1533,12 +1544,16 @@ function PostsSection({ posts }: { posts: Post[] }) {
   }, [posts, sort, format, query]);
 
   return (
-    <div className="mt-10">
+    <div>
       <SectionHeading
         title="Ranking de posts"
         description="Posts e reels publicados no último ano, com números acumulados até hoje — os mais antigos tiveram mais tempo para acumular."
       />
-      <div className="mt-5 flex flex-wrap gap-1.5" role="group" aria-label="Ordenar posts por">
+      <div
+        className="-mx-4 mt-5 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        role="group"
+        aria-label="Ordenar posts por"
+      >
         {sorts.map((s) => {
           const Icon = s.icon;
           const active = sort === s.key;
@@ -1548,7 +1563,7 @@ function PostsSection({ posts }: { posts: Post[] }) {
               type="button"
               aria-pressed={active}
               onClick={() => setSort(s.key)}
-              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors ${
+              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors ${
                 active
                   ? "border-[var(--accent)]/40 bg-[var(--accent)]/12 text-[var(--accent-strong)]"
                   : "border-[var(--border)] text-[var(--dim)] hover:text-[var(--text)]"
@@ -1560,7 +1575,7 @@ function PostsSection({ posts }: { posts: Post[] }) {
           );
         })}
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-2 text-sm text-[var(--dim)]">
           Formato
           <select
@@ -1723,7 +1738,7 @@ function FollowersSection({
   metrics: MetricMap;
 }) {
   return (
-    <div className="mt-10 space-y-12">
+    <div className="space-y-10">
       <section>
         <SectionHeading
           title="Seguidores"
@@ -1919,7 +1934,7 @@ function MilestonesSection({
 
       {recorded.length > 0 ? (
         <Panel className="mt-5">
-          <ol className="relative divide-y divide-[var(--border)]">
+          <ol className="relative max-h-[26rem] divide-y divide-[var(--border)] overflow-y-auto">
             {recorded.map((milestone) => (
               <li key={milestone.id} className="flex items-center gap-4 px-5 py-3.5">
                 <span className="num w-14 shrink-0 text-xl font-medium tracking-tight text-[var(--amber)]">
@@ -1965,13 +1980,23 @@ function MilestonesSection({
       )}
 
       {missing.length > 0 && (
-        <div className="mt-5">
-          <h3 className="text-sm font-semibold">Ainda sem data registrada</h3>
-          <p className="mt-0.5 text-sm text-[var(--dim)]">
-            O Instagram não guarda essas datas antigas. Se você lembra de alguma, toque no marco para
-            registrar.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
+        <details className="group mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+            <span>
+              <span className="block text-[15px] font-medium tracking-tight">
+                Ainda sem data registrada ({missing.length})
+              </span>
+              <span className="mt-0.5 block text-[13px] text-[var(--dim)]">
+                O Instagram não guarda essas datas antigas. Se lembra de alguma, toque no marco para registrar.
+              </span>
+            </span>
+            <ChevronDown
+              size={18}
+              aria-hidden
+              className="shrink-0 text-[var(--dim)] transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <div className="flex flex-wrap gap-1.5 border-t border-[var(--border)] p-4">
             {missing.map((threshold) => (
               <button
                 key={threshold}
@@ -1982,12 +2007,12 @@ function MilestonesSection({
                 }
                 className="num flex items-center gap-1 rounded-full border border-dashed border-[var(--border)] px-2.5 py-1 text-[13px] font-medium text-[var(--dim)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
               >
-                <Plus size={13} strokeWidth={2.6} aria-hidden />
+                <Plus size={13} strokeWidth={2.5} aria-hidden />
                 {fmtCompact(threshold)}
               </button>
             ))}
           </div>
-        </div>
+        </details>
       )}
     </section>
   );
@@ -2030,13 +2055,13 @@ function AudienceSection({ data }: { data: Dashboard }) {
     (v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 
   return (
-    <div className="mt-10 space-y-12">
+    <div className="space-y-10">
       <section>
         <SectionHeading
           title="Quem segue a Central"
           description="Perfil dos seguidores nos últimos 30 dias."
         />
-        <div className="mt-5 grid items-start gap-4 md:grid-cols-2">
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
           <BarRows title="Idade" rows={demographics.age} />
           <BarRows title="Gênero" rows={demographics.gender} />
           <BarRows title="Cidades" rows={demographics.cities} />
@@ -2113,7 +2138,7 @@ function FacebookSection({
   const fbViews = metrics.get("facebook_views");
   const platform = data.payload?.viewsBreakdown30.platform ?? [];
   return (
-    <div className="space-y-12">
+    <div className="space-y-10">
       <BonusProgramSection data={data} />
       <section>
         <SectionHeading
