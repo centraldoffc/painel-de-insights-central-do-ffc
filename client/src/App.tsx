@@ -193,7 +193,8 @@ export function App() {
   const dashboard = useQuery({
     queryKey: ["dashboard"],
     queryFn: () => api.getDashboard({}),
-    refetchInterval: (query) => (query.state.data?.status.running ? 5000 : false),
+    refetchInterval: (query) => (query.state.data?.status.running ? 5000 : 60_000),
+    refetchOnWindowFocus: true,
   });
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["dashboard"] });
   const refresh = useMutation({
@@ -202,19 +203,24 @@ export function App() {
     onSettled: invalidate,
   });
 
-  // First open with nothing saved yet: fetch right away instead of waiting
-  // for a tap (or the daily schedule). One automatic attempt per open, and
-  // only when the last attempt is not recent, so a failure doesn't loop.
-  const autoRefreshTried = useRef(false);
+  // Keep the open screen fresh on its own: when the saved snapshot is more
+  // than 10 minutes old (or missing), fetch new insights in the background.
+  // Guards stop overlapping runs and limit automatic attempts to one per
+  // 10 minutes, so a failure doesn't loop.
+  const lastAutoAttempt = useRef(0);
   const dashboardData = dashboard.data;
   useEffect(() => {
-    if (autoRefreshTried.current || !dashboardData || dashboardData.payload) return;
-    if (dashboardData.status.running) return;
+    if (!dashboardData || dashboardData.status.running) return;
+    const fetchedAt = dashboardData.fetchedAt
+      ? new Date(dashboardData.fetchedAt).getTime()
+      : 0;
+    if (Date.now() - fetchedAt < 10 * 60 * 1000) return;
     const attemptedAt = dashboardData.status.attemptedAt
       ? new Date(dashboardData.status.attemptedAt).getTime()
       : 0;
-    if (Date.now() - attemptedAt < 15 * 60 * 1000) return;
-    autoRefreshTried.current = true;
+    if (Date.now() - attemptedAt < 10 * 60 * 1000) return;
+    if (Date.now() - lastAutoAttempt.current < 10 * 60 * 1000) return;
+    lastAutoAttempt.current = Date.now();
     refresh.mutate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dashboardData]);
